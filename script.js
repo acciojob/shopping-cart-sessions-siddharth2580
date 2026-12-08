@@ -1,38 +1,77 @@
-// This is the boilerplate code given for you
-// You can modify this code
-// Product data
+// your JS code here. If required.
 const products = [
-  { id: 1, name: "Product 1", price: 10 },
-  { id: 2, name: "Product 2", price: 20 },
-  { id: 3, name: "Product 3", price: 30 },
-  { id: 4, name: "Product 4", price: 40 },
-  { id: 5, name: "Product 5", price: 50 },
+    { id: 1, name: "Product 1", price: 10.00 },
+    { id: 2, name: "Product 2", price: 20.00 },
+    { id: 3, name: "Product 3", price: 30.00 }
 ];
 
 // DOM elements
-const productList = document.getElementById("product-list");
+const productList = document.getElementById('product-list');
+const cartList = document.getElementById('cart-list');
+const clearCartBtn = document.getElementById('clear-cart-btn');
+const cartCountDisplay = document.getElementById('cart-count');
 
-// Render product list
+// Initialize cart from sessionStorage
+let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+
+// Function to render products
 function renderProducts() {
-  products.forEach((product) => {
-    const li = document.createElement("li");
-    li.innerHTML = `${product.name} - $${product.price} <button class="add-to-cart-btn" data-id="${product.id}">Add to Cart</button>`;
-    productList.appendChild(li);
-  });
+    productList.innerHTML = ''; // Clear existing content
+    products.forEach(product => {
+        const productDiv = document.createElement('div');
+        productDiv.className = 'product';
+        productDiv.innerHTML = `
+            <span>${product.name} - $${product.price.toFixed(2)}</span>
+            <button class="add-to-cart-btn" data-id="${product.id}">Add to Cart</button>
+        `;
+        productList.appendChild(productDiv);
+    });
 }
 
-// Render cart list
-function renderCart() {}
+// Function to render cart items
+function renderCart() {
+    cartList.innerHTML = ''; // Clear existing content
+    cart.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} - $${item.price.toFixed(2)}`;
+        cartList.appendChild(li);
+    });
+    // Update the cart count display
+    cartCountDisplay.textContent = cart.length;
+}
 
-// Add item to cart
-function addToCart(productId) {}
+// Function to add a product to the cart
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    if (product) {
+        cart.push(product);
+        // Save to sessionStorage
+        sessionStorage.setItem('cart', JSON.stringify(cart));
+        // Update UI
+        renderCart();
+    }
+}
 
-// Remove item from cart
-function removeFromCart(productId) {}
+// Function to clear the cart
+function clearCart() {
+    cart = [];
+    sessionStorage.removeItem('cart');
+    renderCart();
+}
 
-// Clear cart
-function clearCart() {}
+// Event Listeners
+document.addEventListener('DOMContentLoaded', () => {
+    renderProducts();
+    renderCart(); // Render any existing items from sessionStorage on load
+});
 
-// Initial render
-renderProducts();
-renderCart();
+// Event delegation for "Add to Cart" buttons
+productList.addEventListener('click', (e) => {
+    if (e.target.classList.contains('add-to-cart-btn')) {
+        const productId = parseInt(e.target.getAttribute('data-id'), 10);
+        addToCart(productId);
+    }
+});
+
+// Event listener for "Clear Cart" button
+clearCartBtn.addEventListener('click', clearCart);
